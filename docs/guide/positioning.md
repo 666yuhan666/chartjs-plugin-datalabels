@@ -51,6 +51,27 @@ plugins: {
 `edgeMargin` only takes effect when `clamp: true`. The default value is `0` (no additional margin), which maintains backward compatibility.
 :::
 
+#### Relationship with Other Options
+
+**`clamp`**: `edgeMargin` is dependent on `clamp: true`. When `clamp: false`, `edgeMargin` is completely ignored.
+
+**`clip`**: The `clip` option masks parts of the label outside the chart area. If both `clip: true` and `clamp: true` are set:
+- `clamp` first repositions the label within bounds
+- With `clamp` and `edgeMargin`, labels should already be within bounds, so `clip` has no visible effect
+- Use `clamp` + `edgeMargin` to prevent label clipping, rather than using `clip` alone
+
+**`offset`**: The `offset` option adds distance between the label and its anchor point. `edgeMargin` is separate and ensures labels stay away from the chart area boundaries. Both can be used together.
+
+**`align` and `anchor`**: These options control label positioning relative to the data element. `edgeMargin` only affects the final clamping to chart area boundaries, not the relative positioning to the element.
+
+**`padding`**: The `padding` option adds space inside the label frame (between text and border). The clamp calculation already considers `padding` when determining the label's bounding box. `edgeMargin` is additional space outside the label frame, separating it from the chart area edges.
+
+#### Edge Cases
+
+- **`edgeMargin: null` or `edgeMargin: undefined`**: Treated as `0` (default)
+- **Negative values**: Not recommended, as they can cause labels to be clamped outside the visible area or overlap with chart boundaries
+- **Extremely large values**: May cause labels to be pushed into each other or become invisible, especially in very small charts
+
 ## Alignment and Offset
 
 The `align` option defines the position of the label relative to the anchor point position and orientation. Its value can be expressed either by a number representing the clockwise angle (in degree) or by one of the following string presets:

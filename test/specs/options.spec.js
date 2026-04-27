@@ -6,6 +6,7 @@ var OPTIONS = {
   clamp: {auto: true},
   clip: {auto: true},
   display: {auto: true},
+  edgeMargin: {auto: true},
   opacity: {auto: true},
   textStrokeColor: {auto: false},
   textStrokeWidth: {auto: false},
