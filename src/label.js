@@ -258,6 +258,7 @@ merge(Label.prototype, {
       clip: resolve([config.clip, false], context, index),
       color: color,
       display: display,
+      edgeMargin: toPadding(resolve([config.edgeMargin, 0], context, index)),
       font: font,
       lines: lines,
       offset: resolve([config.offset, 4], context, index),

@@ -40,6 +40,7 @@ export default {
   clip: false,
   color: undefined,
   display: true,
+  edgeMargin: 0,
   font: {
     family: undefined,
     lineHeight: 1.2,
