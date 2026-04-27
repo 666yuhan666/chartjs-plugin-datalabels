@@ -13,13 +13,64 @@ Supported values for `anchor`:
 
 ## Clamping
 
-The `clamp` option, when `true`, enforces the anchor position to be calculated based on the *visible geometry* of the associated element (i.e. part inside the chart area).
+The `clamp` option, when `true`, enforces the entire label (including its padding, border, and considering rotation) to be positioned within the chart area boundaries.
 
 ![chartjs-plugin-datalabels](../assets/clamp.png)
 
 ::: tip
 If the element is fully hidden (i.e. entirely outside the chart area), anchor points will **not** be adjusted and thus will also be outside the viewport.
 :::
+
+### Edge Margin
+
+When `clamp: true`, the `edgeMargin` option controls the minimum distance (in pixels) between the label and the chart area boundaries. This ensures labels don't touch or get too close to the chart edges, significantly improving readability in small charts.
+
+The `edgeMargin` can be specified as:
+- A `number`: applies the same margin to all four sides
+- An `object`: specifying individual margins for each side: `{top, right, bottom, left}`
+
+**Example:**
+
+```javascript
+plugins: {
+  datalabels: {
+    clamp: true,
+    edgeMargin: 6        // 6px margin on all sides
+    // or
+    edgeMargin: {
+      top: 8,
+      right: 6,
+      bottom: 8,
+      left: 6
+    }
+  }
+}
+```
+
+::: note
+`edgeMargin` only takes effect when `clamp: true`. The default value is `0` (no additional margin), which maintains backward compatibility.
+:::
+
+#### Relationship with Other Options
+
+**`clamp`**: `edgeMargin` is dependent on `clamp: true`. When `clamp: false`, `edgeMargin` is completely ignored.
+
+**`clip`**: The `clip` option masks parts of the label outside the chart area. If both `clip: true` and `clamp: true` are set:
+- `clamp` first repositions the label within bounds
+- With `clamp` and `edgeMargin`, labels should already be within bounds, so `clip` has no visible effect
+- Use `clamp` + `edgeMargin` to prevent label clipping, rather than using `clip` alone
+
+**`offset`**: The `offset` option adds distance between the label and its anchor point. `edgeMargin` is separate and ensures labels stay away from the chart area boundaries. Both can be used together.
+
+**`align` and `anchor`**: These options control label positioning relative to the data element. `edgeMargin` only affects the final clamping to chart area boundaries, not the relative positioning to the element.
+
+**`padding`**: The `padding` option adds space inside the label frame (between text and border). The clamp calculation already considers `padding` when determining the label's bounding box. `edgeMargin` is additional space outside the label frame, separating it from the chart area edges.
+
+#### Edge Cases
+
+- **`edgeMargin: null` or `edgeMargin: undefined`**: Treated as `0` (default)
+- **Negative values**: Not recommended, as they can cause labels to be clamped outside the visible area or overlap with chart boundaries
+- **Extremely large values**: May cause labels to be pushed into each other or become invisible, especially in very small charts
 
 ## Alignment and Offset
 

@@ -117,6 +117,19 @@ interface LabelOptions {
   display?: Indexable<boolean | string> | Scriptable<boolean | string>;
 
   /**
+   * The minimum margin (in pixels) between the label and the chart area
+   * boundaries when `clamp: true`. This ensures labels don't touch or
+   * get too close to the chart edges, improving readability in small charts.
+   *
+   * Can be a number (applies to all sides) or an object specifying
+   * individual margins: `{top, right, bottom, left}`.
+   *
+   * @default 0
+   * @since 2.3.0
+   */
+  edgeMargin?: Indexable<Padding> | Scriptable<Padding>;
+
+  /**
    * The font options used to draw the label text.
    * @default Chart.defaults.font.*
    * @since 0.1.0
