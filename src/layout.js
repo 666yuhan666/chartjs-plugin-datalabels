@@ -1,38 +1,134 @@
 import HitBox from './hitbox';
 
+function rotated(point, center, angle) {
+  var cos = Math.cos(angle);
+  var sin = Math.sin(angle);
+  var cx = center.x;
+  var cy = center.y;
+  return {
+    x: cx + cos * (point.x - cx) - sin * (point.y - cy),
+    y: cy + sin * (point.x - cx) + cos * (point.y - cy)
+  };
+}
+
+function axisAlignedBounds(center, rect, rotation) {
+  var cx = center.x;
+  var cy = center.y;
+  var x = rect.x + cx;
+  var y = rect.y + cy;
+  var w = rect.w;
+  var h = rect.h;
+
+  var corners = [
+    rotated({x: x, y: y}, center, rotation),
+    rotated({x: x + w, y: y}, center, rotation),
+    rotated({x: x + w, y: y + h}, center, rotation),
+    rotated({x: x, y: y + h}, center, rotation)
+  ];
+
+  var minX = Infinity;
+  var maxX = -Infinity;
+  var minY = Infinity;
+  var maxY = -Infinity;
+  for (var i = 0; i < corners.length; i++) {
+    minX = Math.min(minX, corners[i].x);
+    maxX = Math.max(maxX, corners[i].x);
+    minY = Math.min(minY, corners[i].y);
+    maxY = Math.max(maxY, corners[i].y);
+  }
+
+  return {
+    left: minX,
+    right: maxX,
+    top: minY,
+    bottom: maxY
+  };
+}
+
+function getEffectiveArea(area, margin) {
+  if (!margin) {
+    return area;
+  }
+  return {
+    left: area.left + (margin.left || 0),
+    right: area.right - (margin.right || 0),
+    top: area.top + (margin.top || 0),
+    bottom: area.bottom - (margin.bottom || 0)
+  };
+}
+
+function calculateClampDelta(bounds, area) {
+  var dx = 0;
+  var dy = 0;
+
+  if (bounds.left < area.left) {
+    dx = area.left - bounds.left;
+  } else if (bounds.right > area.right) {
+    dx = area.right - bounds.right;
+  }
+
+  if (bounds.top < area.top) {
+    dy = area.top - bounds.top;
+  } else if (bounds.bottom > area.bottom) {
+    dy = area.bottom - bounds.bottom;
+  }
+
+  return {dx: dx, dy: dy};
+}
+
+function clampCenterToArea(center, geometry, rotation, area, edgeMargin) {
+  var bounds = axisAlignedBounds(center, geometry, rotation);
+  var effectiveArea = getEffectiveArea(area, edgeMargin);
+  var delta = calculateClampDelta(bounds, effectiveArea);
+
+  if (delta.dx === 0 && delta.dy === 0) {
+    return center;
+  }
+
+  return {
+    x: center.x + delta.dx,
+    y: center.y + delta.dy
+  };
+}
+
 function coordinates(el, model, geometry) {
   var point = model.positioner(el, model);
   var vx = point.vx;
   var vy = point.vy;
+  var center;
 
   if (!vx && !vy) {
-    // if aligned center, we don't want to offset the center point
-    return {x: point.x, y: point.y};
+    center = {x: point.x, y: point.y};
+    if (model.clamp && model.area) {
+      center = clampCenterToArea(center, geometry, model.rotation, model.area, model.edgeMargin);
+    }
+    return center;
   }
 
   var w = geometry.w;
   var h = geometry.h;
 
-  // take in account the label rotation
   var rotation = model.rotation;
   var dx = Math.abs(w / 2 * Math.cos(rotation)) + Math.abs(h / 2 * Math.sin(rotation));
   var dy = Math.abs(w / 2 * Math.sin(rotation)) + Math.abs(h / 2 * Math.cos(rotation));
 
-  // scale the unit vector (vx, vy) to get at least dx or dy equal to
-  // w or h respectively (else we would calculate the distance to the
-  // ellipse inscribed in the bounding rect)
   var vs = 1 / Math.max(Math.abs(vx), Math.abs(vy));
   dx *= vx * vs;
   dy *= vy * vs;
 
-  // finally, include the explicit offset
   dx += model.offset * vx;
   dy += model.offset * vy;
 
-  return {
+  center = {
     x: point.x + dx,
     y: point.y + dy
   };
+
+  if (model.clamp && model.area) {
+    center = clampCenterToArea(center, geometry, rotation, model.area, model.edgeMargin);
+  }
+
+  return center;
 }
 
 function collide(labels, collider) {
