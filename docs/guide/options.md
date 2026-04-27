@@ -14,6 +14,7 @@ The following table lists all available options:
 | [`clip`](positioning.md#clipping) | `boolean` | Yes | Yes | `false`
 | `color` | [`Style`](#style-options) | Yes | Yes | [`color`](https://www.chartjs.org/docs/latest/general/fonts.html)
 | [`display`](positioning.md#visibility) | `boolean` \| `string` | Yes | Yes | `true`
+| [`edgeMargin`](positioning.md#clamping) | `number` \| `object` | Yes | Yes | `0`
 | `font` | `object` | Yes | Yes | -
 | `font.family` | `string` | - | - | [`font.family`](https://www.chartjs.org/docs/latest/general/fonts.html)
 | `font.size` | `string` | - | - | [`font.size`](https://www.chartjs.org/docs/latest/general/fonts.html)

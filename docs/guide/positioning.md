@@ -13,12 +13,42 @@ Supported values for `anchor`:
 
 ## Clamping
 
-The `clamp` option, when `true`, enforces the anchor position to be calculated based on the *visible geometry* of the associated element (i.e. part inside the chart area).
+The `clamp` option, when `true`, enforces the entire label (including its padding, border, and considering rotation) to be positioned within the chart area boundaries.
 
 ![chartjs-plugin-datalabels](../assets/clamp.png)
 
 ::: tip
 If the element is fully hidden (i.e. entirely outside the chart area), anchor points will **not** be adjusted and thus will also be outside the viewport.
+:::
+
+### Edge Margin
+
+When `clamp: true`, the `edgeMargin` option controls the minimum distance (in pixels) between the label and the chart area boundaries. This ensures labels don't touch or get too close to the chart edges, significantly improving readability in small charts.
+
+The `edgeMargin` can be specified as:
+- A `number`: applies the same margin to all four sides
+- An `object`: specifying individual margins for each side: `{top, right, bottom, left}`
+
+**Example:**
+
+```javascript
+plugins: {
+  datalabels: {
+    clamp: true,
+    edgeMargin: 6        // 6px margin on all sides
+    // or
+    edgeMargin: {
+      top: 8,
+      right: 6,
+      bottom: 8,
+      left: 6
+    }
+  }
+}
+```
+
+::: note
+`edgeMargin` only takes effect when `clamp: true`. The default value is `0` (no additional margin), which maintains backward compatibility.
 :::
 
 ## Alignment and Offset

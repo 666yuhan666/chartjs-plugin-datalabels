@@ -45,9 +45,19 @@ function axisAlignedBounds(center, rect, rotation) {
   };
 }
 
-function clampCenterToArea(center, geometry, rotation, area) {
-  var bounds = axisAlignedBounds(center, geometry, rotation);
+function getEffectiveArea(area, margin) {
+  if (!margin) {
+    return area;
+  }
+  return {
+    left: area.left + (margin.left || 0),
+    right: area.right - (margin.right || 0),
+    top: area.top + (margin.top || 0),
+    bottom: area.bottom - (margin.bottom || 0)
+  };
+}
 
+function calculateClampDelta(bounds, area) {
   var dx = 0;
   var dy = 0;
 
@@ -63,14 +73,22 @@ function clampCenterToArea(center, geometry, rotation, area) {
     dy = area.bottom - bounds.bottom;
   }
 
-  if (dx !== 0 || dy !== 0) {
-    return {
-      x: center.x + dx,
-      y: center.y + dy
-    };
+  return {dx: dx, dy: dy};
+}
+
+function clampCenterToArea(center, geometry, rotation, area, edgeMargin) {
+  var bounds = axisAlignedBounds(center, geometry, rotation);
+  var effectiveArea = getEffectiveArea(area, edgeMargin);
+  var delta = calculateClampDelta(bounds, effectiveArea);
+
+  if (delta.dx === 0 && delta.dy === 0) {
+    return center;
   }
 
-  return center;
+  return {
+    x: center.x + delta.dx,
+    y: center.y + delta.dy
+  };
 }
 
 function coordinates(el, model, geometry) {
@@ -82,7 +100,7 @@ function coordinates(el, model, geometry) {
   if (!vx && !vy) {
     center = {x: point.x, y: point.y};
     if (model.clamp && model.area) {
-      center = clampCenterToArea(center, geometry, model.rotation, model.area);
+      center = clampCenterToArea(center, geometry, model.rotation, model.area, model.edgeMargin);
     }
     return center;
   }
@@ -107,7 +125,7 @@ function coordinates(el, model, geometry) {
   };
 
   if (model.clamp && model.area) {
-    center = clampCenterToArea(center, geometry, rotation, model.area);
+    center = clampCenterToArea(center, geometry, rotation, model.area, model.edgeMargin);
   }
 
   return center;
